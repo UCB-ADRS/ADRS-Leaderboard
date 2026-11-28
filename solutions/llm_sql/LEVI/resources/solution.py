@@ -161,8 +161,10 @@ def solve(
         # Map values to ranks
         ranks = df[col].map(rank_map).astype(float)  # Ensure float for stability
 
-        # Stable sort by rank (kind='stable' is default in pandas)
-        df = df.iloc[ranks.argsort(kind='stable')]
+        # Stable sort by rank (kind='stable' is default in pandas).
+        # Missing values have no rank (NaN). On pandas 2.x, Series.argsort returns -1
+        # for NaN entries, which makes iloc duplicate/drop rows; sort them last instead.
+        df = df.iloc[ranks.fillna(np.inf).argsort(kind="stable")]
 
         # Reset index for clean output
         df.reset_index(drop=True, inplace=True)
